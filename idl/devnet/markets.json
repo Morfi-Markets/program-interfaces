@@ -1617,6 +1617,198 @@
       ]
     },
     {
+      "name": "claim_stock_allocation",
+      "discriminator": [
+        93,
+        80,
+        75,
+        45,
+        188,
+        6,
+        245,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "treasury",
+          "signer": true
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "allocation",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  111,
+                  99,
+                  107,
+                  95,
+                  97,
+                  108,
+                  108,
+                  111,
+                  99,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allocation.market",
+                "account": "StockAllocation"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market_rewards",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116,
+                  95,
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allocation.market",
+                "account": "StockAllocation"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "allocation"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "market_rewards"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "clear_expired_cash_entitlement",
       "docs": [
         "`pda_slot_idx` is a hint (`65535` = none); the existing outcome slot is always used."
@@ -1836,6 +2028,74 @@
       ]
     },
     {
+      "name": "clear_retired_slot",
+      "docs": [
+        "Permissionless: zeroes one slot whose market is retired, emitting the same events as",
+        "reuse by an opening. Fails for a slot of any market that is not retired."
+      ],
+      "discriminator": [
+        159,
+        100,
+        214,
+        186,
+        166,
+        250,
+        133,
+        63
+      ],
+      "accounts": [
+        {
+          "name": "wallet"
+        },
+        {
+          "name": "user_positions",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  115,
+                  101,
+                  114,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market_registry"
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "program"
+        }
+      ],
+      "args": [
+        {
+          "name": "pda_slot_idx",
+          "type": "u16"
+        }
+      ]
+    },
+    {
       "name": "clear_settled_loser",
       "docs": [
         "`pda_slot_idx` is a hint (`65535` = none); the existing outcome slot is always used."
@@ -1922,8 +2182,14 @@
       "accounts": [
         {
           "name": "finalizer",
+          "docs": [
+            "Current Markets upgrade authority from canonical ProgramData; receives closed vault rent."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "program_data"
         },
         {
           "name": "market"
@@ -2019,6 +2285,13 @@
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
+          "name": "event_schedule",
+          "docs": [
+            "Required only when closing an unfunded timed market in `Backing` past its start time."
+          ],
+          "optional": true
+        },
+        {
           "name": "event_authority"
         },
         {
@@ -2041,8 +2314,7 @@
       ],
       "accounts": [
         {
-          "name": "wallet",
-          "signer": true
+          "name": "wallet"
         },
         {
           "name": "user_positions",
@@ -2223,6 +2495,9 @@
         },
         {
           "name": "market",
+          "docs": [
+            "Not loaded, so collection keeps working after the market is retired to a tombstone."
+          ],
           "relations": [
             "market_rewards"
           ]
@@ -3763,6 +4038,12 @@
           "address": "SysvarRent111111111111111111111111111111111"
         },
         {
+          "name": "program_data",
+          "docs": [
+            "Canonical Markets ProgramData; live upgrade authority seeds `MarketRewards.platform_payout_wallet`."
+          ]
+        },
+        {
           "name": "event_authority"
         },
         {
@@ -3795,6 +4076,292 @@
               }
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "launch_with_stock_allocation",
+      "docs": [
+        "The final writable remaining account is the stock_allocation PDA for this market."
+      ],
+      "discriminator": [
+        82,
+        208,
+        101,
+        41,
+        81,
+        226,
+        127,
+        215
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "transaction_authority",
+          "signer": true
+        },
+        {
+          "name": "funding_authority",
+          "signer": true
+        },
+        {
+          "name": "winning_outcome_mint",
+          "docs": [
+            "Fresh on-curve classic SPL mint signed by the launch transaction."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "market_config"
+        },
+        {
+          "name": "quote_mint"
+        },
+        {
+          "name": "funding_quote_account",
+          "writable": true
+        },
+        {
+          "name": "market_rewards",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116,
+                  95,
+                  114,
+                  101,
+                  119,
+                  97,
+                  114,
+                  100,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_quote_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "market_rewards"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "quote_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "reward_token_vault",
+          "writable": true
+        },
+        {
+          "name": "outcome_mint_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  117,
+                  116,
+                  99,
+                  111,
+                  109,
+                  101,
+                  95,
+                  109,
+                  105,
+                  110,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "winner_metadata",
+          "writable": true
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "morfi_amm_program"
+        },
+        {
+          "name": "morfi_amm_config"
+        },
+        {
+          "name": "cp_authority"
+        },
+        {
+          "name": "pool_state",
+          "writable": true
+        },
+        {
+          "name": "lp_mint",
+          "writable": true
+        },
+        {
+          "name": "lp_lock",
+          "writable": true
+        },
+        {
+          "name": "token_0_vault",
+          "writable": true
+        },
+        {
+          "name": "token_1_vault",
+          "writable": true
+        },
+        {
+          "name": "observation_state",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        },
+        {
+          "name": "program_data",
+          "docs": [
+            "Canonical Markets ProgramData; live upgrade authority seeds `MarketRewards.platform_payout_wallet`."
+          ]
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "program"
+        }
+      ],
+      "args": [
+        {
+          "name": "quote_seed",
+          "type": "u64"
+        },
+        {
+          "name": "total_supply",
+          "type": "u64"
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "defined": {
+              "name": "WinnerMetadataInput"
+            }
+          }
+        },
+        {
+          "name": "selected",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "RewardMemberInput"
+              }
+            }
+          }
+        },
+        {
+          "name": "allocation_bps",
+          "type": "u16"
+        },
+        {
+          "name": "lock_seconds",
+          "type": "u32"
         }
       ]
     },
@@ -4321,6 +4888,72 @@
       ]
     },
     {
+      "name": "retire_market",
+      "docs": [
+        "Shrinks a settled market, or an expired unfunded timed market, to an 8-byte",
+        "`MarketTombstone` and sends the freed rent to the signer, the current Markets upgrade",
+        "authority. The address stays program-owned, and the registry marks the market retired so",
+        "its slots become reusable. Quote custody, and winner custody of a settled market, must",
+        "already be closed: System-owned with empty data. Lamports sent there are ignored."
+      ],
+      "discriminator": [
+        68,
+        198,
+        103,
+        192,
+        149,
+        141,
+        34,
+        156
+      ],
+      "accounts": [
+        {
+          "name": "finalizer",
+          "docs": [
+            "Must be the current Markets upgrade authority; receives the freed rent."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "market",
+          "docs": [
+            "`AccountLoader<Market>` would fail on the short buffer at exit or rewrite the Market",
+            "discriminator. Owner, discriminator, length, address and lifecycle are checked in",
+            "the handler."
+          ],
+          "writable": true
+        },
+        {
+          "name": "market_quote_vault"
+        },
+        {
+          "name": "outcome_token_vault"
+        },
+        {
+          "name": "market_registry",
+          "writable": true
+        },
+        {
+          "name": "event_schedule",
+          "docs": [
+            "Required only when retiring an unfunded timed market in `Backing` past its start time."
+          ],
+          "optional": true
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "program"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "sell",
       "docs": [
         "`pda_slot_idx` is a hint (`65535` = none); the existing outcome slot is always used.",
@@ -4719,9 +5352,12 @@
         {
           "name": "sweeper",
           "docs": [
-            "The market's platform treasury; only this signer may claw back backer fees."
+            "Current Markets upgrade authority from canonical ProgramData."
           ],
           "signer": true
+        },
+        {
+          "name": "program_data"
         },
         {
           "name": "market",
@@ -4842,9 +5478,12 @@
         {
           "name": "sweeper",
           "docs": [
-            "The market's platform treasury; only this signer may claw back prizes."
+            "Current Markets upgrade authority from canonical ProgramData."
           ],
           "signer": true
+        },
+        {
+          "name": "program_data"
         },
         {
           "name": "market",
@@ -4964,8 +5603,14 @@
       "accounts": [
         {
           "name": "sweeper",
+          "docs": [
+            "Current Markets upgrade authority from canonical ProgramData; receives closed vault rent."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "program_data"
         },
         {
           "name": "market",
@@ -6026,6 +6671,19 @@
       ]
     },
     {
+      "name": "StockAllocation",
+      "discriminator": [
+        152,
+        25,
+        251,
+        70,
+        30,
+        157,
+        237,
+        10
+      ]
+    },
+    {
       "name": "TimedMarketConfig",
       "discriminator": [
         124,
@@ -6155,6 +6813,19 @@
         254,
         11,
         58
+      ]
+    },
+    {
+      "name": "MarketRetiredEvent",
+      "discriminator": [
+        46,
+        107,
+        37,
+        118,
+        253,
+        96,
+        192,
+        233
       ]
     },
     {
@@ -6938,6 +7609,21 @@
       "code": 6093,
       "name": "PrincipalSellLeavesDust",
       "msg": "partial sell leaves principal below the configured minimum"
+    },
+    {
+      "code": 6094,
+      "name": "StockAllocationLocked",
+      "msg": "stock allocation is still locked"
+    },
+    {
+      "code": 6095,
+      "name": "StockAllocationClaimed",
+      "msg": "stock allocation was already claimed"
+    },
+    {
+      "code": 6096,
+      "name": "GiftsDisabled",
+      "msg": "gifts are disabled"
     }
   ],
   "types": [
@@ -7786,7 +8472,8 @@
           {
             "name": "permanent",
             "docs": [
-              "Bool: market accounts are permanent lifecycle records and are never closed."
+              "Bool: the market address is permanent and is never closed. A settled market may be",
+              "retired, shrinking it in place to a `MarketTombstone` that keeps the address owned."
             ],
             "type": "u8"
           },
@@ -8324,6 +9011,40 @@
       }
     },
     {
+      "name": "MarketRetiredEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "registry_index",
+            "docs": [
+              "Index whose registry status now carries `MarketRegistry::RETIRED`."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "rent_recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "rent_refunded_lamports",
+            "docs": [
+              "Lamports moved to `rent_recipient`; the tombstone keeps its rent-exempt minimum."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "MarketRewards",
       "type": {
         "kind": "struct",
@@ -8790,6 +9511,50 @@
           {
             "name": "ts",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StockAllocation",
+      "docs": [
+        "Records the treasury share of a launched opinion stock locked in the",
+        "`MarketRewards` winner-token vault until `unlock_at`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "allocation_bps",
+            "type": "u16"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "launched_at",
+            "type": "i64"
+          },
+          {
+            "name": "unlock_at",
+            "type": "i64"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
